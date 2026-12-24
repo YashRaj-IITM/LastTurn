@@ -1,0 +1,13 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import { extract, parseReadings, provider, type Provider } from './extract.ts';
+const good = { field: 'exit', quote: '95 cm', value: 95, valueHigh: null, unit: 'cm', precision: 'exact', widthKind: 'unspecified', where: 'unknown' };
+const wrap = (o: unknown, finishReason = 'STOP') => new Response(JSON.stringify({ candidates: [{ finishReason, content: { parts: [{ text: typeof o === 'string' ? o : JSON.stringify(o) }] } }] }));
+const gem = (...rs: (Response | Error)[]) => { vi.stubEnv('LASTTURN_AI', ''); vi.stubEnv('GEMINI_API_KEY', 'test-key-abc'); vi.stubEnv('GEMINI_MODEL', 'm'); const f = vi.fn(async () => { const r = rs.shift()!; if (r instanceof Error) throw r; return r; }); vi.stubGlobal('fetch', f); return { p: provider()!, f }; };
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+test('one malformed reading is counted, the good one survives', () => expect(parseReadings({ readings: [good, { ...good, unit: 'furlong' }] })).toMatchObject({ dropped: 1, readings: [good] }));
+test('retries an overload, then succeeds', async () => { const { p, f } = gem(new Response('{}', { status: 503 }), wrap({ readings: [good] })); const x = await extract(p, 'x'); expect(x.attempts).toBe(2); expect(f).toHaveBeenCalledTimes(2); });
+test('retries broken JSON', async () => { const { p } = gem(wrap('{"readings": ['), wrap({ readings: [good] })); expect((await extract(p, 'x')).readings).toHaveLength(1); });
+test('a bad key is not retried', async () => { const { p, f } = gem(new Response('{}', { status: 403 })); await expect(extract(p, 'x')).rejects.toMatchObject({ kind: 'http' }); expect(f).toHaveBeenCalledTimes(1); });
+test('a cut-off answer is refused, not half used', async () => { const { p } = gem(wrap({ readings: [good] }, 'MAX_TOKENS')); await expect(extract(p, 'x')).rejects.toMatchObject({ kind: 'truncated' }); });
+test('gives up at the time limit when told to wait too long', async () => { const { p, f } = gem(new Response(JSON.stringify({ error: { details: [{ retryDelay: '55s' }] } }), { status: 429 })); await expect(extract(p, 'x')).rejects.toMatchObject({ kind: 'http' }); expect(f).toHaveBeenCalledTimes(1); });
+test('timeouts are typed, and no error carries the key', async () => { const t = () => Object.assign(new Error('failed with test-key-abc'), { name: 'TimeoutError' }), { p } = gem(t(), t(), t()); const e = await extract(p as Provider, 'x').catch(e => e); expect(e.kind).toBe('timeout'); expect(JSON.stringify([e.message, e.failures])).not.toContain('test-key-abc'); });

@@ -1,0 +1,19 @@
+// The 144 scenarios of the first experiment, rebuilt with separate code (original/compare.mjs is the first version).
+//   node experiments/question-comparison.ts
+// Keeps every scenario, so the strategies can be compared pair by pair and by starting layout. Adds all six fixed asking orders.
+import { writeFileSync } from 'node:fs';
+import { makeModel, type Key, type Ranges } from '../src/core/decide.ts';
+const K: Key[] = ['entrance', 'approach', 'exit'], perms = K.flatMap(a => K.filter(b => b !== a).map(b => [a, b, K.find(c => c !== a && c !== b)!])), rows: { layout: number; adaptive: number; widest: number; fixed: number[]; best: number; same: boolean }[] = []; let valid = 0, layout = 0, tooWide = 0;
+for (const [width, length] of [[66, 110], [72, 120]]) { const m = makeModel({ width, length, axle: 25 });
+  for (const entrance of [[60, 90], [75, 95], [80, 90]]) for (const approach of [[90, 105], [100, 125]]) for (const exit of [[80, 105], [90, 120]]) {
+    if (entrance[1] > approach[0]) { tooWide++; continue; } valid++; const r = { entrance, approach, exit, obstruction: [0, 0] } as Ranges; if (m.check(r).verdict !== 'unresolved') continue; layout++;
+    for (const u of [.25, .75]) for (const v of [.25, .75]) for (const w of [.25, .75]) {
+      const f = { entrance: u, approach: v, exit: w } as Record<Key, number>, real = Object.fromEntries(K.map(k => [k, r[k][0] + (r[k][1] - r[k][0]) * f[k]])) as Record<Key, number>, all = { ...r, ...Object.fromEntries(K.map(k => [k, [real[k], real[k]]])) } as Ranges; let same = true;
+      const run = (pick: (c: Ranges, o: Key[]) => Key) => { let c = r, n = 0; while (m.check(c).verdict === 'unresolved') { const k = pick(c, K.filter(x => c[x][0] < c[x][1])); c = { ...c, [k]: [real[k], real[k]] }; n++; } same &&= m.check(c).verdict === m.check(all).verdict; return n; }, span = (c: Ranges, k: Key) => c[k][1] - c[k][0];
+      const fixed = perms.map(p => run((_, o) => p.find(k => o.includes(k))!)); rows.push({ layout, adaptive: run(c => m.questions(c)[0].key), widest: run((c, o) => o.reduce((a, b) => span(c, b) > span(c, a) ? b : a)), fixed, best: Math.min(...fixed), same });
+    } } }
+const sum = (f: (r: typeof rows[number]) => number) => rows.reduce((a, r) => a + f(r), 0), one = (f: (r: typeof rows[number]) => number) => rows.filter(r => f(r) === 1).length;
+let s = 1; const rnd = () => (s = s * 48271 % 2147483647) / 2147483647, boot = (f: (r: typeof rows[number]) => number) => { const by = Array.from({ length: layout }, (_, i) => rows.filter(r => r.layout === i + 1).reduce((a, r) => a + f(r), 0) / 8), t = Array.from({ length: 10000 }, () => by.reduce(a => a + by[Math.floor(rnd() * by.length)], 0) / by.length).sort((a, b) => a - b); return { mean: +(sum(f) / rows.length).toFixed(3), ci95ByLayout: [+t[250].toFixed(3), +t[9749].toFixed(3)], better: rows.filter(r => f(r) > 0).length, worse: rows.filter(r => f(r) < 0).length, layoutsBetter: by.filter(x => x > 0).length, layoutsWorse: by.filter(x => x < 0).length }; };
+const bestFixed = perms.map((p, i) => ({ order: p.join(' > '), asked: sum(r => r.fixed[i]), one: one(r => r.fixed[i]) })).sort((a, b) => a.asked - b.asked), bi = perms.findIndex(p => p.join(' > ') === bestFixed[0].order);
+const out = { valid, tooWide, unresolvedLayouts: layout, scenarios: rows.length, adaptive: [sum(r => r.adaptive), one(r => r.adaptive)], widest: [sum(r => r.widest), one(r => r.widest)], bestPossibleKnowingTheAnswer: [sum(r => r.best), one(r => r.best)], fixedOrders: bestFixed, agreesWithFullSolver: rows.every(r => r.same), savedVsWidest: boot(r => r.widest - r.adaptive), savedVsBestFixed: boot(r => r.fixed[bi] - r.adaptive), rows };
+writeFileSync(new URL('results/question-comparison.json', import.meta.url), JSON.stringify({ ...out, rows: undefined }, null, 1) + '\n'); console.log(JSON.stringify({ ...out, rows: undefined }, null, 1));

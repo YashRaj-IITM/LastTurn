@@ -1,0 +1,186 @@
+{
+ "recorded": "2026-12-24T06:41:43.059Z",
+ "model": "gemini-3.5-flash-lite",
+ "results": {
+  "door": {
+   "readings": [
+    {
+     "field": "entrance",
+     "quote": "32-inch",
+     "value": 32,
+     "valueHigh": null,
+     "unit": "in",
+     "precision": "exact",
+     "widthKind": "nominal",
+     "where": "unknown"
+    },
+    {
+     "field": "approach",
+     "quote": "118 cm wall to wall",
+     "value": 118,
+     "valueHigh": null,
+     "unit": "cm",
+     "precision": "exact",
+     "widthKind": "clear",
+     "where": "unknown"
+    },
+    {
+     "field": "exit",
+     "quote": "between 104 and 112 cm",
+     "value": 104,
+     "valueHigh": 112,
+     "unit": "cm",
+     "precision": "range",
+     "widthKind": "unspecified",
+     "where": "unknown"
+    }
+   ],
+   "dropped": 0,
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 2724,
+   "attempts": 1,
+   "failures": []
+  },
+  "door-reply": {
+   "readings": [
+    {
+     "field": "entrance",
+     "quote": "77 cm",
+     "value": 77,
+     "valueHigh": null,
+     "unit": "cm",
+     "precision": "exact",
+     "widthKind": "clear",
+     "where": "unknown"
+    }
+   ],
+   "dropped": 0,
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 3963,
+   "attempts": 1,
+   "failures": []
+  },
+  "passage": {
+   "readings": [
+    {
+     "field": "entrance",
+     "quote": "84 cm clear between the frames",
+     "value": 84,
+     "valueHigh": null,
+     "unit": "cm",
+     "precision": "exact",
+     "widthKind": "clear",
+     "where": "entrance"
+    },
+    {
+     "field": "approach",
+     "quote": "between 100 and 110 cm wide",
+     "value": 100,
+     "valueHigh": 110,
+     "unit": "cm",
+     "precision": "range",
+     "widthKind": "unspecified",
+     "where": "unknown"
+    }
+   ],
+   "dropped": 0,
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 2324,
+   "attempts": 1,
+   "failures": []
+  },
+  "passage-reply": {
+   "readings": [
+    {
+     "field": "exit",
+     "quote": "88 cm at its narrowest",
+     "value": 88,
+     "valueHigh": null,
+     "unit": "cm",
+     "precision": "exact",
+     "widthKind": "clear",
+     "where": "unknown"
+    }
+   ],
+   "dropped": 0,
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 3246,
+   "attempts": 1,
+   "failures": []
+  },
+  "cabinet": {
+   "readings": [
+    {
+     "field": "entrance",
+     "quote": "Clear opening at the entrance is 86 cm",
+     "value": 86,
+     "valueHigh": null,
+     "unit": "cm",
+     "precision": "exact",
+     "widthKind": "clear",
+     "where": "unknown"
+    },
+    {
+     "field": "approach",
+     "quote": "The hallway is 1.2 m wide",
+     "value": 1.2,
+     "valueHigh": null,
+     "unit": "m",
+     "precision": "exact",
+     "widthKind": "unspecified",
+     "where": "unknown"
+    },
+    {
+     "field": "obstruction",
+     "quote": "shoe cabinet along the outer wall that sticks out a bit",
+     "value": null,
+     "valueHigh": null,
+     "unit": "none",
+     "precision": "exact",
+     "widthKind": "not_applicable",
+     "where": "approach"
+    },
+    {
+     "field": "exit",
+     "quote": "100 to 106 cm",
+     "value": 100,
+     "valueHigh": 106,
+     "unit": "cm",
+     "precision": "range",
+     "widthKind": "unspecified",
+     "where": "unknown"
+    }
+   ],
+   "dropped": 0,
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 4464,
+   "attempts": 1,
+   "failures": []
+  },
+  "cabinet-reply": {
+   "readings": [
+    {
+     "field": "obstruction",
+     "quote": "31 cm",
+     "value": 31,
+     "valueHigh": null,
+     "unit": "cm",
+     "precision": "exact",
+     "widthKind": "not_applicable",
+     "where": "approach"
+    }
+   ],
+   "dropped": 0,
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1362,
+   "attempts": 1,
+   "failures": []
+  }
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "valid": 20,
+ "tooWide": 4,
+ "unresolvedLayouts": 18,
+ "scenarios": 144,
+ "adaptive": [
+  202,
+  92
+ ],
+ "widest": [
+  222,
+  80
+ ],
+ "bestPossibleKnowingTheAnswer": [
+  192,
+  102
+ ],
+ "fixedOrders": [
+  {
+   "order": "exit > approach > entrance",
+   "asked": 228,
+   "one": 88
+  },
+  {
+   "order": "exit > entrance > approach",
+   "asked": 232,
+   "one": 88
+  },
+  {
+   "order": "entrance > exit > approach",
+   "asked": 292,
+   "one": 28
+  },
+  {
+   "order": "approach > exit > entrance",
+   "asked": 292,
+   "one": 24
+  },
+  {
+   "order": "entrance > approach > exit",
+   "asked": 356,
+   "one": 28
+  },
+  {
+   "order": "approach > entrance > exit",
+   "asked": 360,
+   "one": 24
+  }
+ ],
+ "agreesWithFullSolver": true,
+ "savedVsWidest": {
+  "mean": 0.139,
+  "ci95ByLayout": [
+   0.056,
+   0.236
+  ],
+  "better": 24,
+  "worse": 6,
+  "layoutsBetter": 6,
+  "layoutsWorse": 0
+ },
+ "savedVsBestFixed": {
+  "mean": 0.181,
+  "ci95ByLayout": [
+   0.056,
+   0.347
+  ],
+  "better": 22,
+  "worse": 4,
+  "layoutsBetter": 6,
+  "layoutsWorse": 0
+ }
+}

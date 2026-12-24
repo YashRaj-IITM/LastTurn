@@ -1,0 +1,7 @@
+Rows per chair: adaptive, route order, widest first. Columns: scenarios, measurements, one-reply resolutions, disagreements with fully specified solver
+[ 70, 150 ] unresolved [ [ 'exit', 6 ], [ 'approach', 0 ] ]
+[ 88, 88 ] none [ [ 'approach', 7 ] ]
+[ 120, 120 ] witnessed [ [ 'approach', 7 ] ]
+[ 130, 130 ] witnessed [ [ 'approach', 7 ] ]
+66 [ [ 80, 120, 44, 0 ], [ 80, 208, 16, 0 ], [ 80, 132, 36, 0 ] ]
+72 [ [ 64, 82, 48, 0 ], [ 64, 148, 12, 0 ], [ 64, 90, 44, 0 ] ]
