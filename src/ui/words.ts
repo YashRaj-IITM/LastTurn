@@ -30,6 +30,8 @@ export const plain = (s: string) => s.replace('One of the tested motions clears 
 export const named = (s: string) => s.replace(/the clear opening at the entrance/g, 'the entrance clear opening').replace(/the approach hallway/g, 'the hallway before the turn');
 // A saved example has a fictional host, so nobody checked its route. There, "none" is an assumption and is never worded as a confirmation.
 export const fictional = (s: Snapshot) => !!s.msgs[0]?.how.startsWith('Saved example:');
+// The same words sent twice count once. The page says so, instead of showing a second message that seems to do nothing.
+export const sameText = (m: Snapshot['msgs'][number]) => m.same === undefined ? '' : `. Same text as message ${m.same + 1}: counted once`;
 export const ASSUMED_NONE = 'None assumed for this example only';
 // A new message may be about both widths, because hosts say "passage" or "hallway" for either side of the turn. The session then asks for both again.
 export const reopened = (s: Snapshot) => { const m = s.msgs.at(-1); return s.msgs.length > 1 && !!m && m.touches.includes('approach') && m.touches.includes('exit') && s.msgs.slice(0, -1).some(x => x.touches.includes('approach') || x.touches.includes('exit')) && s.todo.some(i => i.key === 'approach' || i.key === 'exit'); };

@@ -18,7 +18,9 @@
 ## Reading messages
 - The AI can miss or misread a measurement. The traveler must confirm each reading against the host's sentence.
 - 4 of 10 weakly worded measurements written as a test were read as firm, such as "99.5 cm, though the tape was loose".
-- There is no independent accuracy figure for this version.
+- There is no independent accuracy figure for this version. Version 1.1.0 (`lastturn-model-5`) changed the evidence rules after the evaluated version was frozen, and has not been evaluated.
+- Until version 1.0.0, a hallway width sent as a reply could also become the width of the passage after the turn. Now a reply that says "hallway" without saying "after the turn" stays open. A host who calls the far passage "the hallway" must be asked again, or you enter the number yourself.
+- The same words sent again count once. The page marks them.
 - Tested mainly with English messages in cm, m, mm and inches.
 
 ## Chair sizes

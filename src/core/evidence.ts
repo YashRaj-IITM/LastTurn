@@ -63,6 +63,19 @@ function wrongPlace(r: Reading, n: Num, asked: boolean): string | null {
   return p.has('entrance') ? 'This number describes the entrance.' : null;
 }
 
+// The app asked about one place and the host's words name another. The question then says nothing about the number.
+// "Hallway" is this app's word for the part before the turn and "passage" for the part after it, but hosts use both for either side.
+const HALLWAY = /\b(?:hallways?|halls?|corridors?)\b/, AFTER_TURN = /\b(?:after|past|beyond|round|around) (?:the |you |that |this )?(?:\w+ )?(?:turn|corner|bend)|\b(?:exit|second|inner)\b/;
+function answers(m: Annotated, r: Reading, n: Num): Reading['field'] | 'elsewhere' {
+  const only = n.parts.size === 1 && n.parts.has('hall'), back = !n.parts.size ? n.back : null;
+  if (back && back !== 'hall' && back !== r.field && !(r.field === 'entrance' && /\b(?:door|doorway|frames?|jambs?)\b/.test(n.seg))) return 'elsewhere';
+  if (!only && back !== 'hall') return r.field;
+  const hallway = only ? HALLWAY.test(n.seg) : HALLWAY.test(m.text.slice(0, n.at).split(/[.!?;¶]/).filter(x => /hall|corridor|passage|walkway|stretch/.test(x)).at(-1) ?? '');
+  if (r.field === 'entrance') return /\b(?:door|doorway|frames?|jambs?)\b/.test(n.seg) ? r.field : hallway ? 'approach' : 'corridor';
+  if (r.field === 'exit') return hallway && !AFTER_TURN.test(m.text.slice(0, n.end)) ? 'corridor' : r.field;
+  return r.field === 'approach' && !hallway ? 'corridor' : r.field;
+}
+
 export function checkReading(source: string | Annotated, r: Reading, used = new Set<Num>(), asked = false, misplaced = new Set<Num>()): Checked {
   const m = typeof source === 'string' ? annotate(source) : source, notes: string[] = [], out: Checked = { ...r, cm: null, cmHigh: null, accepted: false, notes };
   const no = (why: string) => { out.accepted = false; out.cm = out.cmHigh = null; notes.push(why); return out; };
@@ -71,6 +84,11 @@ export function checkReading(source: string | Annotated, r: Reading, used = new 
   if (r.value === null) { if (out.field === 'threshold' || out.field === 'obstruction') out.accepted = true; else notes.push('No number was given.'); return out; }
   const n = locate(m, r, r.value, used)[0];
   if (!n) return no(`Rejected: ${r.value} ${r.unit} does not match a number and unit in the quote.`);
+  if (asked && (r.field === 'entrance' || r.field === 'approach' || r.field === 'exit') && !n.reject.length) {
+    const to = answers(m, r, n);
+    if (to === 'elsewhere') { used.add(n); misplaced.add(n); return no('Rejected: the last place named before this number is a different one.'); }
+    if (to !== r.field) { r = { ...r, field: to }; out.field = to; if (out.widthKind === 'nominal') out.widthKind = 'unspecified'; notes.push(to === 'approach' ? 'The words say hallway, not entrance.' : 'The host does not say which side of the turn this is.'); }
+  }
   const s = m.sents[n.sent], width = r.field !== 'obstruction' && r.field !== 'threshold';
   if (COMMAND.test(s.text)) return no('Rejected: this sentence gives the reader an instruction. It is not a measurement.');
   let high = r.valueHigh === null ? null : locate(m, r, r.valueHigh, used)[0];
@@ -121,8 +139,10 @@ function clearCheck(m: Annotated, n: Num, out: Checked) {
 
 // Combine checked readings for one measurement. Anything short of a stated, usable width keeps the full test range.
 const AGREE = 5; // cm. An estimate this far from a firm value in the same message is a disagreement, not rounding. Only ever lowers certainty.
+// A width with no side that only repeats a width already read for one side adds nothing about the other side.
+export const sameWidth = (o: Checked, r: Checked) => (o.field === 'approach' || o.field === 'exit') && o.accepted && o.cm !== null && r.cm !== null && Math.abs(o.cm - r.cm) < .05 && Math.abs((o.cmHigh ?? o.cm) - (r.cmHigh ?? r.cm)) < .05;
 export function resolveField(key: Key, all: Checked[]): Field {
-  const ok = all.filter(r => r.accepted), own = ok.filter(r => r.field === key), passage = key === 'approach' || key === 'exit', loose = passage && !own.length ? ok.filter(r => r.field === 'corridor') : [];
+  const ok = all.filter(r => r.accepted), own = ok.filter(r => r.field === key), passage = key === 'approach' || key === 'exit', loose = passage && !own.length ? ok.filter(r => r.field === 'corridor' && !ok.some(o => sameWidth(o, r))) : [];
   const full = BOUNDS[key], show = [...all.filter(r => r.field === key), ...loose];
   const mk = (state: State, note: string, cm: number | null = null, range: Range = full, known: Field['known'] = [false, false], more: Partial<Field> = {}): Field => ({ key, state, note, cm, range, known, readings: show, ...more });
   if (loose.length) return mk('unassigned', 'The message gives a hallway width but not which side of the turn it is.');

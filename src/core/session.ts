@@ -1,18 +1,18 @@
-import { interpret, resolveField, type Checked, type Field, type Reading } from './evidence.ts';
+import { interpret, resolveField, sameWidth, type Checked, type Field, type Reading } from './evidence.ts';
 import { assess, inputProblem, KEYS, settles, supported, type Assessment, type Check, type Key, type Known, type Placed, type Question, type Range, type Ranges, type Verdict } from './decide.ts';
 import { pathClear, solids, type Chair, type ObstaclePlace, type Path, type Scene } from './motion.ts';
 import { countOf, objectsOf, type Thing } from './hazards.ts';
 import { NAMES, outstanding, reviewItems, show, span, type Item } from './review.ts';
-import { norm } from './safeguards.ts';
+import { annotate, norm } from './safeguards.ts';
 // The whole state of a check, changed only through step(). Everything on screen and in print comes from snapshot(session):
 // one frozen object, computed from the inputs as they are now. A search result carries the exact geometry it was made
 // for and is ignored unless that is still the current geometry, so an old result has nowhere to appear.
-export const MODEL = 'lastturn-model-4';
+export const MODEL = 'lastturn-model-5';
 export type Topic = Key | 'steps';
 export type Comp = keyof ObstaclePlace;
 export const COMPS: Comp[] = ['arm', 'side', 'start', 'length'];
 export interface Entry { value: number; basis: number } // basis = the last message about this measurement when it was typed
-export interface Msg { text: string; how: string; dropped: number; checked: Checked[]; left: { text: string; at: number; said: string }[]; touches: Topic[] }
+export interface Msg { text: string; how: string; dropped: number; checked: Checked[]; left: { text: string; at: number; said: string }[]; touches: Topic[]; asked?: Key; same?: number } // same = the message with the same text that is used instead of this one
 interface Answer<T> { value: T; basis: number }
 export interface Hazards { steps?: Answer<'none' | 'yes'>; objects?: Answer<'none' | 'one' | 'several'>; other?: Answer<'none' | 'yes'> }
 export interface Reply { key: string; check: Check | null; questions: Question[] | null; error?: string; ms?: number }
@@ -25,7 +25,16 @@ export type Action =
   | { type: 'place'; comp: Comp; value: string | number } | { type: 'hazard'; which: keyof Hazards; value: string } | { type: 'tick'; id: string } | { type: 'reply'; reply: Reply };
 
 const last = (msgs: Msg[], t: Topic) => msgs.findLastIndex(m => m.touches.includes(t));
-const read = (text: string, readings: Reading[], how: string, dropped = 0, asked?: Key): Msg => { const i = interpret(text, readings, asked); return { text, how, dropped, checked: i.checked, left: i.left, touches: i.touches }; };
+const read = (text: string, readings: Reading[], how: string, dropped = 0, asked?: Key): Msg => { const i = interpret(text, readings, asked); return { text, how, dropped, checked: i.checked, left: i.left, touches: i.touches, ...(asked && { asked }) }; };
+// The same words sent again are not new evidence. They count once: the more complete reading is kept.
+// Not when the words need the question to be understood ("88 cm"), nor when a message in between was about the same things.
+const plain = (t: string) => norm(t).toLowerCase(), needsQuestion = (t: string) => annotate(t).nums.some(n => !(['entrance', 'approach', 'exit', 'other'] as const).some(p => n.parts.has(p)) && !(n.parts.has('hall') && /\b(?:hallway|hall|corridor)\b/.test(n.seg)));
+function append(msgs: Msg[], m: Msg): Msg[] {
+  const i = msgs.findLastIndex(x => x.same === undefined && plain(x.text) === plain(m.text) && (x.asked === m.asked || !needsQuestion(m.text))), old = msgs[i], n = msgs.length;
+  if (!old || msgs.slice(i + 1).some(x => x.touches.some(t => old.touches.includes(t) || m.touches.includes(t)))) return [...msgs, m];
+  const open = (x: Msg) => x.left.length + x.dropped + x.checked.filter(c => !c.accepted).length, empty = { checked: [], left: [], dropped: 0, touches: [] };
+  return open(m) < open(old) ? [...msgs.map((x, k) => k === i ? { ...x, ...empty, same: n } : x), m] : [...msgs, { ...m, ...empty, same: i }];
+}
 const DEFAULT: ObstaclePlace = { arm: 'approach', side: 'outer', start: 170, length: 80 };
 
 export function step(s: Session, a: Action): Session {
@@ -42,7 +51,7 @@ function change(s: Session, a: Exclude<Action, { type: 'reply' }>): Session {
     case 'chair': return { ...s, chair: { ...a.chair } };
     case 'reset': return { ...START, chair: s.chair, turn: s.turn + 1 };
     case 'example': return { ...START, chair: s.chair, turn: s.turn + 1, msgs: [read(a.text, a.readings, a.how)], place: a.place ? { at: { ...a.place }, set: {} } : null };
-    case 'message': return { ...s, msgs: [...s.msgs, read(a.text, a.readings, a.how, a.dropped, a.asked)] };
+    case 'message': return { ...s, msgs: append(s.msgs, read(a.text, a.readings, a.how, a.dropped, a.asked)) };
     case 'type': { const m = s.manual[a.key] ?? [null, null], e = { value: a.value, basis: last(s.msgs, a.key) }; return put(a.key, a.end ? [m[0], e] : [e, m[1]]); }
     case 'use': { const basis = last(s.msgs, a.key); return put(a.key, [{ value: a.range[0], basis }, { value: a.range[1], basis }]); }
     case 'undo': { const { [a.key]: old, ...manual } = s.manual; return { ...s, manual, history: old ? [...s.history, was(a.key, old, last(s.msgs, a.key))] : s.history }; }
@@ -64,6 +73,7 @@ function change(s: Session, a: Exclude<Action, { type: 'reply' }>): Session {
 const was = (key: Key, e: [Entry | null, Entry | null], stamp: number) => `Before: you had entered ${e.map((x, i) => x && `${i ? 'to' : 'from'} ${show(x.value)} cm`).filter(Boolean).join(' ')} for ${NAMES[key]}${stamp >= 0 ? `, and message ${stamp + 1} is about the same measurement` : ''}.`;
 
 // Everything the inputs say, before any search result.
+const tidyRange = (c: Checked) => span([c.cm!, c.cmHigh ?? c.cm!]);
 export function derive(s: Session) {
   const ticked = new Set(s.ticked), stamp = (t: Topic) => last(s.msgs, t);
   const all = s.msgs.flatMap((m, msg) => m.checked.map(c => ({ ...c, msg, said: sentence(m, c) })));
@@ -84,6 +94,8 @@ export function derive(s: Session) {
     source[k] = [0, 1].map(i => m?.[i] ? 'you' : h.known[i] ? 'host' : 'assumed');
   }
   items.push(...reviewItems(fields, used, used.filter(k => s.manual[k]?.every(Boolean)), s.msgs.flatMap((m, i) => m.left.map(u => ({ id: `${i}@${u.at} ${u.text}`, text: u.text, said: u.said }))), 0, c => (c as Checked & { said: string }).said, k => ({ range: ranges[k], stamp: stamp(k) })));
+  // A hallway width with no side, beside a different width that has one: it may be the other side or a correction. It is never dropped silently.
+  for (const c of all) if (c.accepted && c.field === 'corridor' && c.cm !== null && !all.some(o => sameWidth(o, c)) && all.some(o => o.accepted && o.cm !== null && (o.field === 'approach' || o.field === 'exit'))) { const id = `side ${c.msg}:${c.cm} ${c.said}`; if (!items.some(i => i.id === id)) items.push({ id, key: null, kind: 'unread', text: `I found “${tidyRange(c)}” in the message, and the host does not say which side of the turn it is. I have asked, or entered it myself.`, said: [c.said] }); }
   s.msgs.forEach((m, i) => { if (m.dropped) items.push({ id: `dropped ${i}:${m.dropped}`, key: null, kind: 'dropped', text: `${m.dropped} AI reading(s) of message ${i + 1} could not be used. I read the message myself.`, said: [] }); });
   // Each part of the position is confirmed on its own. Editing the length says nothing about where the object stands.
   const at = stamp('obstruction'), parts = place ? COMPS.map(c => { const id = JSON.stringify(['place', c, place[c], c === 'start' ? [place.arm, place.side] : c === 'side' ? place.arm : null, at]); return { comp: c, id, known: s.place!.set[c] === at || ticked.has(id) }; }) : [];

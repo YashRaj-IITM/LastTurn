@@ -9,7 +9,7 @@ import { Plan } from './Plan.tsx';
 import { AxleHelp } from './ui/Glyph.tsx';
 import { HazardReview, Measurements, Num } from './ui/Review.tsx';
 import { Note } from './ui/Note.tsx';
-import { ASK, brief, CHAIR, exampleText, fictional, headline, LIMITS, NAME, nextQuestion, openHazards, reopened, size, stated, type Part } from './ui/words.ts';
+import { sameText, ASK, brief, CHAIR, exampleText, fictional, headline, LIMITS, NAME, nextQuestion, openHazards, reopened, size, stated, type Part } from './ui/words.ts';
 
 const SAMPLE_ORDER = ['passage', 'door', 'cabinet'].map(id => EXAMPLES.find(e => e.id === id)!);
 // Built with VITE_STATIC_ONLY=1, the page never looks for a live service and never offers one.
@@ -119,7 +119,7 @@ export function App() {
           {stage === 'review' && snap.status !== 'invalid' && <p className="actions"><button className="main" onClick={next}>{typing ? 'Enter the next measurement' : 'Check the next item'}</button></p>}{stage === 'result' && !checking && <p className="actions"><button className="main" onClick={e => openNote(e.currentTarget)}>Open the evidence note</button></p>}</section>
         {(unmodeled.length > 0 || snap.count > 1) && <div className="alert" role="alert">{unmodeled.length > 0 && <p><b>Not modeled: step, sill, slope or other hazard.</b> {unmodeled.map(b => b.startsWith('You said') ? b : `“${b}”`).join(' ')} Whether you can get past it stays unchecked.</p>}{snap.count > 1 && <p><b>More than one object is in the route.</b> This model covers only one, so it gives no result. The space between and around the objects stays unchecked.</p>}</div>}
         <div className={`grid at-${stage}`}>{stage === 'ask' && questionBox(true)}{stage !== 'review' && plan('a')}
-          <div className="body" key="body"><Measurements snap={snap} manual={session.manual} ticked={session.ticked} act={act} spot={spot} setSpot={setSpot} sources={msgs.length > 0 && <details className="messages" open={msgs.length === 1}><summary>Host’s messages ({msgs.length})</summary>{msgs.map((m, i) => <blockquote key={i}>{m.text}<small>{m.how}</small></blockquote>)}</details>} />
+          <div className="body" key="body"><Measurements snap={snap} manual={session.manual} ticked={session.ticked} act={act} spot={spot} setSpot={setSpot} sources={msgs.length > 0 && <details className="messages" open={msgs.length === 1}><summary>Host’s messages ({msgs.length})</summary>{msgs.map((m, i) => <blockquote key={i}>{m.text}<small>{m.how}{sameText(m)}</small></blockquote>)}</details>} />
             <HazardReview snap={snap} ticked={session.ticked} act={act} />
             {stage !== 'review' && <p className="onward"><span>{top1.title}{!own && snap.final ? ' (example chair)' : ''}</span> <button className="outline" onClick={() => { scrollTo({ top: 0, behavior: 'instant' }); head.current?.focus({ preventScroll: true }); }}>Go to the status</button></p>}
             {stage !== 'ask' && questionBox(false)}

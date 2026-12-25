@@ -101,13 +101,15 @@ npm start          # http://localhost:5199, live AI off
 
 | Command | What it checks |
 |---|---|
-| `npm test` | 140 tests of numbers, evidence rules, geometry and session state |
+| `npm test` | 165 tests of numbers, evidence rules, repeated messages, geometry and session state |
 | `npm run test:server` | Broken requests, limits and key safety. Run `npm run build` first. Sends nothing to Google |
 | `npm run test:browser` | Warnings, hazards, focus, names, phone layouts. Needs `npm start` running, and Google Chrome or `CHROMIUM=/path/to/browser` |
 | `npm run test:example` | The recorded examples: "none" reads as an assumption on the page and in the note, and a reply reopens both widths. Same needs as `test:browser` |
 | `npm run test:netlify` | The restricted live function: codes, limits, regions, failures, secrets. Run `npm run build:functions` first. Sends nothing to Google |
 | `node verify/browser-start.ts` | The start page with and without live reading. Its first lines say how to run it |
 | `URL_=https://your-site.netlify.app node verify/deployed.ts` | A deployed judge demo, as a visitor without a code. Run `npm run build` first. Sends nothing to Google |
+| `URL_=http://localhost:5199/ node verify/browser-repeat.ts` | One message sent eight times, and the whole demonstration with mixed units. Same needs as `test:browser` |
+| `verify/limit-check.js` | The message limit of a deployed judge demo. Paste it into the browser's console. Its first lines say how |
 | `npm run test:geometry` | A separate collision check of the route search. Takes several minutes |
 
 ## How it was evaluated
@@ -115,7 +117,7 @@ Everything below uses **synthetic cases written or generated for this project**.
 
 **Geometry.** A second collision checker, written without sharing collision code, tested the search. In one run on the development computer it checked 5,744 returned paths, and none touched a wall or an object. An independent reviewer's run checked 2,457, also with no collision. The test runs for a fixed time, so **the number of paths changes with the computer and its load**. The result to look for is `HIT_A_SOLID: 0`. This shows that the code is consistent with its own model, not that a real chair makes the turn.
 
-**Reading messages.** Invented messages with labels were used to find and fix errors. The evaluated version was then frozen. Those messages and labels are not in this repository, nor is the one unit-test file that needs them. **There is no independent accuracy figure for this version, and none is claimed.**
+**Reading messages.** Invented messages with labels were used to find and fix errors. The evaluated version was then frozen. Those messages and labels are not in this repository, nor is the one unit-test file that needs them. **There is no independent accuracy figure for this version, and none is claimed.** Version 1.1.0 (`lastturn-model-5`) later changed how replies and repeated messages are read, so nothing measured on the frozen version describes it. The route search did not change.
 
 **Choosing the question.** Two separate studies counted how many measurements a strategy asks for before a case is settled.
 
