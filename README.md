@@ -19,21 +19,23 @@ LastTurn does not try to fix that with a verdict. It shows what is known, what i
 1. Open [the demo](https://lastturn.netlify.app/), or run `npm start` (see [Install](#install)). No key is needed.
 2. Choose **Try a sample: passage not mentioned**.
 3. Compare the two marked readings with the host's words and tick them.
-4. Answer the three questions about steps, objects and other hazards. In this example, choose "None".
+4. Answer the three questions about steps, objects and other hazards. In this example, choose "None assumed for this example only". The host is fictional, so nobody checked this route.
 5. The result is **Unresolved**, and the app asks for the passage after the turn.
-6. Choose **Use the example reply** (88 cm) and confirm again. Result: **No path found among tested maneuvers.**
+6. Choose **Use the example reply** (88 cm) and confirm the hallway and the passage again: "passage" can mean either side of the turn, so a new message reopens both. Result: **No path found among tested maneuvers.**
 7. For comparison, choose **Start over**, repeat steps 2 to 4 and type a hypothetical 120 cm. Result: **Modeled path found.**
 
 All of this uses an example chair, 66 × 110 cm with the axle 25 cm from the back. The app says so until you enter your own sizes.
 
 ## Static demo and live version
 
-| | [Static demo](https://lastturn.netlify.app/) | Live version on your computer |
-|---|---|---|
-| Recorded examples | Yes | Yes |
-| Typing measurements, fresh route calculation, evidence note | Yes | Yes |
-| Reading a new message with Gemini | No | Yes, with your own key |
-| Server and key | None | Local server; the key stays in `.env` |
+| | [Static demo](https://lastturn.netlify.app/) | Judge demo | Live version on your computer |
+|---|---|---|---|
+| Recorded examples | Yes | Yes | Yes |
+| Typing measurements, fresh route calculation, evidence note | Yes | Yes | Yes |
+| Reading a new message with Gemini | No | Yes, with an access code | Yes, with your own key |
+| Server and key | None | Netlify function; the key stays in the server's settings | Local server; the key stays in `.env` |
+
+The judge demo is a separate site for invited adult reviewers. Its access code is never published. It has fixed limits and an end date: see [LIVE_DEMO.md](LIVE_DEMO.md).
 
 Recorded examples are real `gemini-3.5-flash-lite` answers, saved on 24 December 2026 and marked "Recorded example, not live AI". Only the reading is recorded. The route is always calculated in the browser.
 
@@ -41,7 +43,7 @@ Recorded examples are real `gemini-3.5-flash-lite` answers, saved on 24 December
 
 ```mermaid
 flowchart TD
-  M["Host's message"] -->|"live, with consent"| S["Local server<br/>holds the key"]
+  M["Host's message"] -->|"live, with consent"| S["Server or Netlify function<br/>holds the key"]
   S --> G["Gemini<br/>copies measurements and exact words"]
   G --> C["Checks in code<br/>quotes, numbers, units, weak wording"]
   R["Recorded Gemini answer"] --> C
@@ -59,7 +61,8 @@ flowchart TD
 | Part | Files |
 |---|---|
 | Gemini call and prompt | `server/extract.ts` |
-| Server limits | `server/index.ts` |
+| Local server and its limits | `server/index.ts` |
+| Judge demo: access code, region, limits | `netlify/src/` |
 | Checks on each reading | `src/core/evidence.ts`, `numbers.ts`, `safeguards.ts`, `hazards.ts` |
 | Review and state | `src/core/review.ts`, `session.ts` |
 | Route search | `src/core/motion.ts` |
@@ -88,7 +91,9 @@ npm start          # http://localhost:5199, live AI off
 
 **With live Gemini:** copy `.env.example` to `.env`, set `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite`, then run `npm run dev`. Never commit `.env`. It is already ignored by Git.
 
-**Static site:** `npm run build` writes `dist/`. Upload it to any static host.
+**Static site:** `npm run build:static` writes a `dist/` that offers the recorded examples and manual entry only, and never looks for a live service. Upload it to any static host.
+
+**Restricted live demonstration on Netlify:** optional, for invited reviewers with an access code. See [LIVE_DEMO.md](LIVE_DEMO.md).
 
 **Public live server:** possible, but off by default. It needs a key, `LASTTURN_LIVE_AI=on` and `HOST=0.0.0.0`, and stops at `LASTTURN_DAILY_LIMIT` messages a day (default 100). Each message can cause up to three Gemini requests. Read the [Gemini API terms](https://ai.google.dev/gemini-api/terms) first. They include rules on age, region and consumer use.
 
@@ -99,6 +104,10 @@ npm start          # http://localhost:5199, live AI off
 | `npm test` | 140 tests of numbers, evidence rules, geometry and session state |
 | `npm run test:server` | Broken requests, limits and key safety. Run `npm run build` first. Sends nothing to Google |
 | `npm run test:browser` | Warnings, hazards, focus, names, phone layouts. Needs `npm start` running, and Google Chrome or `CHROMIUM=/path/to/browser` |
+| `npm run test:example` | The recorded examples: "none" reads as an assumption on the page and in the note, and a reply reopens both widths. Same needs as `test:browser` |
+| `npm run test:netlify` | The restricted live function: codes, limits, regions, failures, secrets. Run `npm run build:functions` first. Sends nothing to Google |
+| `node verify/browser-start.ts` | The start page with and without live reading. Its first lines say how to run it |
+| `URL_=https://your-site.netlify.app node verify/deployed.ts` | A deployed judge demo, as a visitor without a code. Run `npm run build` first. Sends nothing to Google |
 | `npm run test:geometry` | A separate collision check of the route search. Takes several minutes |
 
 ## How it was evaluated
@@ -137,7 +146,10 @@ The original script for study 1 was written by ChatGPT. It is kept unchanged in 
 npm run study:original     # study 1 as first written, compared with its recorded output
 npm run study:comparison   # study 1 rebuilt with separate code and more baselines
 npm run study:random       # study 2, one to two minutes
+npm run study:door         # door check, below
 ```
+
+**A wide enough door is not enough.** In study 1's 20 synthetic layouts, 132 undecided case and reply pairs had an entrance wider than the chair. In 80 of them the search found no path. Some layouts share dimensions: without repeats it is 64 of 104. These layouts were chosen by hand, so this says nothing about how often it happens in real homes, and "no path" means no tested maneuver worked. `python3 experiments/door-check.py experiments/results/door-check.csv` counts the rows again without the project's code.
 
 ## Limitations and known failures
 - **One template only:** one doorway, one right-angle turn, at most one object, a flat outline of the chair.
@@ -158,15 +170,16 @@ A wrong "None" from the traveler can lead to a modeled path. The full list is in
 ## Privacy and outside services
 - **Static demo:** messages and measurements stay in the browser. The app has no account, cookies, analytics or storage. Reloading clears everything. The hosting company may keep ordinary access logs.
 - **Live version:** after the traveler ticks the consent box, the message text goes to Google's Gemini API. Chair sizes are not sent. On the free tier, Google may use the text and answers to improve its products, and human reviewers may read them. Use invented or anonymous text.
+- **Judge demo:** the text goes through Netlify to Google's free Gemini service. LastTurn does not store or log it. Only fictional text without personal information is allowed. Full details: [privacy policy](public/privacy.html).
 - The server refuses text that looks like it contains an email address or phone number. This is a simple check and misses names and addresses.
 - Nothing is ever sent to a host.
-- The app uses React and Zod, and loads no outside fonts, scripts or images.
+- The app uses React and Zod, and the judge demo's function also uses Netlify Blobs for its counter. The page loads no outside fonts, scripts or images.
 
 ## Use of AI in development
 LastTurn was built by Yash Raj for SLAY HACKS 2026 with heavy use of AI tools:
 - **ChatGPT (OpenAI):** project coordination, critical technical review, experimental design and the original question-comparison script.
 - **Claude Code (Anthropic):** most of the code, tests and documentation, including this README, plus the rebuilt comparison and the second study.
-- **Gemini (Google):** prior-art investigation, synthetic evaluation material and usability review. In the app, it also reads host messages.
+- **Gemini (Google):** prior-art investigation, synthetic evaluation material and usability review. In the app, `gemini-3.5-flash-lite` reads host messages, live or as saved answers. It does not calculate routes or choose the question.
 - **Google Antigravity:** exploration of the visual design.
 
 AI reviews and automated tests are not a substitute for testing with wheelchair users, which has not been done.

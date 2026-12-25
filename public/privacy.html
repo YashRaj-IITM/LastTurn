@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LastTurn privacy policy: live Gemini demonstration</title>
+<style>body{margin:0;background:#f5f1ea;color:#1f2925;font:1rem/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:44rem;margin:auto;padding:2rem 1.25rem 4rem}h1,h2{font-family:Georgia,"Times New Roman",serif;color:#133c33;line-height:1.25}h2{font-size:1.25rem;margin-top:2rem}a{color:#133c33}</style></head>
+<body><main><h1>Privacy policy for the live Gemini demonstration</h1>
+<p>Last changed on 26 December 2026. LastTurn is a hackathon project. This page covers the restricted live reading for invited adult reviewers.</p>
+<h2>What is sent, and when</h2>
+<p>Opening the page asks this site’s server, which runs on Netlify, whether live reading is on. Your text is sent only when you press “Read message”. Then your text, the access code you typed and your confirmations go to that server. If you are answering a question, the name of the measurement asked for goes too.</p>
+<p>If the server accepts the request, it sends your text, and that measurement name, to Google’s Gemini API, once or, if the first try fails, twice. Google does not get your access code, your chair sizes or the measurements you enter by hand. The request comes from the server, not from your browser.</p>
+<p>The recorded examples and entering measurements by hand are calculated in your browser.</p>
+<h2>What LastTurn keeps</h2>
+<ul><li><strong>Your text and Gemini’s answer:</strong> not stored and not logged by LastTurn. They stay in your browser tab until you start over, reload or close it.</li>
+<li><strong>Your access code:</strong> compared with the valid codes, then not stored or logged. It stays in the open page until you reload or close it.</li>
+<li><strong>A request counter:</strong> one record, used to limit how often Gemini is called. It has the total number of accepted requests, the number for the latest day, that date, and the times of the requests in the minute up to the latest one. It does not say who sent them. It has no automatic deletion date. It stays until the project’s owner deletes it or this site.</li>
+<li><strong>Error log:</strong> if Gemini fails, the server writes a short technical reason, such as “Gemini returned HTTP 500”. It never includes your text, the answer or a code. On the hosting plan used, Netlify keeps this log for 24 hours.</li></ul>
+<p>LastTurn sets no cookies and has no advertising or analytics.</p>
+<h2>What others process</h2>
+<ul><li><strong>Netlify</strong> hosts the site. It processes technical data such as your IP address, also to limit requests and to tell which country a request comes from. LastTurn uses the country for the check below and does not store it. Netlify decides how long it keeps its own records. See <a href="https://www.netlify.com/privacy/">Netlify’s privacy statement</a>.</li>
+<li><strong>Google</strong> processes the text you send. This demonstration uses the <strong>free</strong> Gemini service. Google may use the text and the answer to improve its products, and human reviewers may read them. Google decides how long it keeps them. LastTurn cannot delete them. See the <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a> and <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</li></ul>
+<h2>What you may send</h2>
+<p>Only fictional messages, and only without personal or confidential information. Both conditions apply. Do not send real names, addresses, contact details, health details or real booking messages. The server refuses text that looks like it has an email address or a phone number, but it cannot recognize everything.</p>
+<h2>Who can use live reading</h2>
+<p>Live reading is only for invited reviewers aged 18 or older. Google’s terms also limit where it can be used:</p>
+<ul><li><strong>European Economic Area, Switzerland and the United Kingdom: not available.</strong> For people there, Google’s terms allow only the paid Gemini service, and this demonstration uses the free one. The European Economic Area is the European Union, Iceland, Liechtenstein and Norway.</li>
+<li><strong>Countries and regions where Google does not offer the Gemini API: not available.</strong> See <a href="https://ai.google.dev/gemini-api/docs/available-regions">Google’s list</a>.</li>
+<li><strong>If your country cannot be determined: not available.</strong></li></ul>
+<p>The server estimates your country from your connection. It refuses before anything goes to Google. Please do not use a VPN to get around this. The recorded examples and manual entry work everywhere.</p>
+<h2>Questions</h2>
+<p>Ask through <a href="https://github.com/YashRaj-IITM/LastTurn/issues">the project’s issue page on GitHub</a>. That page is public, so do not write personal details there.</p>
+<p><a href="./">Back to LastTurn</a></p></main></body></html>

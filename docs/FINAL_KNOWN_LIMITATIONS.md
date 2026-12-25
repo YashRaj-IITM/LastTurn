@@ -1,6 +1,6 @@
 # Known limitations
 
-24 December 2026. LastTurn is a prototype. **It does not decide whether a route is safe, accessible or fine to book.**
+24 December 2026, judge demo added on 26 December 2026. LastTurn is a prototype. **It does not decide whether a route is safe, accessible or fine to book.**
 
 ## What it models
 - One doorway, one hallway, one right-angle turn, and at most one object. The doorway is assumed to start at the outer wall.
@@ -30,6 +30,14 @@
 - The recorded examples are saved Gemini answers. The route check is calculated in the browser.
 - Numbers typed as "what if" are marked "Entered by the traveler". The app has no separate label for hypothetical values.
 - Reloading the page clears the check. Save the note first.
+
+## Judge demo with live Gemini
+- For invited adult reviewers with an access code, until a set date. A code can be passed on. The limits are shared by everyone: 6 messages a minute, 40 a day, 200 in all.
+- Not available in the EEA, Switzerland and the UK, because it uses the free Gemini service, nor where Google does not offer Gemini or the country is unknown. The country is estimated from the connection, and a VPN can hide it.
+- The age and the "fictional text" statements are the reviewer's own word. The check for email addresses and phone numbers misses names and addresses.
+- Google may use the text sent, and people may read it.
+- Google's terms say "not for consumer use" and do not mention invited reviews. That an evaluation like this is allowed is our reading, not Google's statement.
+- After a correction by the host ("sorry, 102 cm"), the hallway stayed unknown in one test. The traveler must then enter it.
 
 ## The suggested question
 - It is chosen by trying evenly spread answers, which is an assumption and not a probability.

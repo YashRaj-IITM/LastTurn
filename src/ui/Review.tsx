@@ -3,7 +3,7 @@ import type { Range, Key } from '../core/decide.ts';
 import { show, span, type Item } from '../core/review.ts';
 import type { Action, Entry, Hazards as Answers, Snapshot } from '../core/session.ts';
 import type { ObstaclePlace } from '../core/motion.ts';
-import { HAZARDS, NAME, named, SOURCE, sourceOf, stated } from './words.ts';
+import { ASSUMED_NONE, fictional, HAZARDS, NAME, named, SOURCE, sourceOf, stated } from './words.ts';
 type Act = (a: Action) => void;
 export const Num = ({ v, set, label }: { v: number | null; set: (n: number) => void; label: string }) => <input type="number" step="any" inputMode="decimal" value={v !== null && Number.isFinite(v) ? v : ''} aria-label={label} onChange={e => set(e.target.value === '' ? NaN : +e.target.value)} />;
 
@@ -41,10 +41,10 @@ export function HazardReview({ snap, ticked, act }: { snap: Snapshot; ticked: st
   const done = new Set(ticked), n = HAZARDS.filter(h => snap.answers[h.which] !== null).length, clash: Partial<Record<keyof Answers, boolean>> = { steps: snap.answers.steps === 'none' && snap.steps.some(x => !done.has(`off ${x.id}`)), objects: snap.answers.objects === 'none' && snap.objects.length > 0 };
   const off = (id: string, said: string, word = '') => <label className="check" data-off="" key={id}><input type="checkbox" checked={done.has(`off ${id}`)} onChange={() => act({ type: 'tick', id: `off ${id}` })} /><span>{word && <b>{word}: </b>}not on my route, or the same thing as another one here. The host wrote: “{said}”</span></label>;
   return <section className="block hazards" aria-labelledby="h-hazards"><div className="head"><h2 id="h-hazards">What is on the route</h2><span className="count">{n} of 3 answered</span></div>
-    <p className="hint">A message that does not mention a step or an object does not mean there is none. Answer each one, or ask the host.</p>
+    <p className="hint">A message that does not mention a step or an object does not mean there is none. Answer each one, or ask the host.{fictional(snap) && ' The host in this example is fictional, so “none” here is an assumption, not a check.'}</p>
     {snap.steps.length > 0 && <div className="amber"><b>The message mentions a step, sill, slope or floor item.</b>{snap.steps.map(t => off(t.id, t.said))}</div>}
     {snap.things.length > 0 && <div className="amber"><b>The message mentions {snap.things.length === 1 ? 'something' : `${snap.things.length} things`} in the route.</b>{snap.things.map(t => off(t.id, t.said.join(' / '), t.word))}</div>}
-    {HAZARDS.map(h => <fieldset key={h.which} data-hazard={h.which} data-open={snap.answers[h.which] === null || clash[h.which] ? '' : undefined}><legend>{h.label}</legend>{[['', 'Not known yet'], ...h.options].map(([v, t]) => <label key={v}><input type="radio" name={h.which} value={v} checked={(snap.answers[h.which] ?? '') === v} onChange={() => act({ type: 'hazard', which: h.which, value: v })} /><span>{t}</span></label>)}{clash[h.which] && <p className="amber">The host’s message says otherwise. Mark it above as not on your route, or change this answer.</p>}</fieldset>)}
+    {HAZARDS.map(h => <fieldset key={h.which} data-hazard={h.which} data-open={snap.answers[h.which] === null || clash[h.which] ? '' : undefined}><legend>{h.label}</legend>{[['', 'Not known yet'], ...h.options].map(([v, t]) => <label key={v}><input type="radio" name={h.which} value={v} checked={(snap.answers[h.which] ?? '') === v} onChange={() => act({ type: 'hazard', which: h.which, value: v })} /><span>{v === 'none' && fictional(snap) ? ASSUMED_NONE : t}</span></label>)}{clash[h.which] && <p className="amber">The host’s message says otherwise. Mark it above as not on your route, or change this answer.</p>}</fieldset>)}
     {snap.unplaced && <p className="amber">Something is in the route. If it is just one thing, choose “Just one thing” above and place it under Measurements.</p>}
   </section>;
 }
