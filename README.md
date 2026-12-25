@@ -4,6 +4,10 @@
 
 **[Try the demo](https://lastturn.netlify.app/)** in your browser. No account or key is needed.
 
+**[Judge demo with live Gemini](https://lastturn-review.netlify.app/):** for invited reviewers with an access code. It opens only while the owner has made it available for judging.
+
+Current version: **1.1.0** (evidence rules `lastturn-model-5`).
+
 It covers one situation: a doorway, a hallway and a right-angle turn in a rental. It does not say that a route is safe, accessible or fine to book.
 
 ![LastTurn asks for the passage after the turn, which the host never mentioned](docs/unknown-passage.png)
@@ -28,7 +32,7 @@ All of this uses an example chair, 66 × 110 cm with the axle 25 cm from the bac
 
 ## Static demo and live version
 
-| | [Static demo](https://lastturn.netlify.app/) | Judge demo | Live version on your computer |
+| | [Static demo](https://lastturn.netlify.app/) | [Judge demo](https://lastturn-review.netlify.app/) | Live version on your computer |
 |---|---|---|---|
 | Recorded examples | Yes | Yes | Yes |
 | Typing measurements, fresh route calculation, evidence note | Yes | Yes | Yes |
@@ -36,6 +40,8 @@ All of this uses an example chair, 66 × 110 cm with the axle 25 cm from the bac
 | Server and key | None | Netlify function; the key stays in the server's settings | Local server; the key stays in `.env` |
 
 The judge demo is a separate site for invited adult reviewers. Its access code is never published. It has fixed limits and an end date: see [LIVE_DEMO.md](LIVE_DEMO.md).
+
+The static demo still runs version 1.0.0. The error fixed in 1.1.0 needs a repeated new message, which the static demo cannot read.
 
 Recorded examples are real `gemini-3.5-flash-lite` answers, saved on 24 December 2026 and marked "Recorded example, not live AI". Only the reading is recorded. The route is always calculated in the browser.
 
@@ -68,6 +74,8 @@ flowchart TD
 | Route search | `src/core/motion.ts` |
 | Result and question ranking | `src/core/decide.ts` |
 | Interface | `src/App.tsx`, `src/Plan.tsx`, `src/ui/` |
+
+More detail: [architecture](docs/ARCHITECTURE.md).
 
 **The route search** moves the chair's outline along a fixed family of maneuvers: straight in, a turn with one of eight radii, at most one straight move part-way, straight out. Walls are checked along the whole path.
 
@@ -113,6 +121,8 @@ npm start          # http://localhost:5199, live AI off
 | `npm run test:geometry` | A separate collision check of the route search. Takes several minutes |
 
 ## How it was evaluated
+The studies below are historical results. The tests above are regression tests of the current version. The difference is explained in the [evaluation summary](docs/EVALUATION_SUMMARY.md).
+
 Everything below uses **synthetic cases written or generated for this project**. No real listings, hosts or travelers were involved.
 
 **Geometry.** A second collision checker, written without sharing collision code, tested the search. In one run on the development computer it checked 5,744 returned paths, and none touched a wall or an object. An independent reviewer's run checked 2,457, also with no collision. The test runs for a fixed time, so **the number of paths changes with the computer and its load**. The result to look for is `HIT_A_SOLID: 0`. This shows that the code is consistent with its own model, not that a real chair makes the turn.
